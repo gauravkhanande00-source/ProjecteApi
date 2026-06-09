@@ -18,6 +18,7 @@ namespace ProjecteApi.Controllers
         // =========================================
         // GET ALL EMPLOYEES
         // =========================================
+
         [HttpGet]
         public async Task<ActionResult> GetEmployees()
         {
@@ -27,10 +28,13 @@ namespace ProjecteApi.Controllers
         // =========================================
         // GET EMPLOYEE BY ID
         // =========================================
+
         [HttpGet("{id}")]
-        public async Task<ActionResult<Employee>> GetEmployeeById(int id)
+        public async Task<ActionResult<Employee>>
+            GetEmployeeById(int id)
         {
-            var employee = await _db.Employees.FindAsync(id);
+            var employee =
+                await _db.Employees.FindAsync(id);
 
             if (employee == null)
                 return NotFound();
@@ -41,8 +45,10 @@ namespace ProjecteApi.Controllers
         // =========================================
         // CREATE EMPLOYEE
         // =========================================
+
         [HttpPost]
-        public async Task<ActionResult<Employee>> CreateEmployee(
+        public async Task<ActionResult<Employee>>
+            CreateEmployee(
             [FromBody] Employee emp)
         {
             await _db.Employees.AddAsync(emp);
@@ -55,8 +61,10 @@ namespace ProjecteApi.Controllers
         // =========================================
         // UPDATE EMPLOYEE
         // =========================================
+
         [HttpPut("{Id}")]
-        public async Task<ActionResult<Employee>> UpdateEmployee(
+        public async Task<ActionResult<Employee>>
+            UpdateEmployee(
             int Id,
             [FromBody] Employee emp)
         {
@@ -69,15 +77,28 @@ namespace ProjecteApi.Controllers
             if (existingEmp == null)
                 return NotFound("Employee not found");
 
-            existingEmp.empname = emp.empname;
-            existingEmp.empdesignation = emp.empdesignation;
-            existingEmp.empmobile = emp.empmobile;
-            existingEmp.empemail = emp.empemail;
-            existingEmp.empsalary = emp.empsalary;
+            existingEmp.empname =
+                emp.empname;
+
+            existingEmp.empdesignation =
+                emp.empdesignation;
+
+            existingEmp.empmobile =
+                emp.empmobile;
+
+            existingEmp.empemail =
+                emp.empemail;
+
+            existingEmp.emppassword =
+                emp.emppassword;
+
+            existingEmp.empsalary =
+                emp.empsalary;
 
             if (!string.IsNullOrEmpty(emp.photopath))
             {
-                existingEmp.photopath = emp.photopath;
+                existingEmp.photopath =
+                    emp.photopath;
             }
 
             await _db.SaveChangesAsync();
@@ -88,8 +109,10 @@ namespace ProjecteApi.Controllers
         // =========================================
         // DELETE EMPLOYEE
         // =========================================
+
         [HttpDelete("{Id}")]
-        public async Task<ActionResult> Deleteemp(int Id)
+        public async Task<ActionResult>
+            Deleteemp(int Id)
         {
             var emp =
                 await _db.Employees.FindAsync(Id);
@@ -107,9 +130,11 @@ namespace ProjecteApi.Controllers
         // =========================================
         // PROCESS PAYMENT
         // =========================================
+
         [HttpPost("process-payment")]
         [IgnoreAntiforgeryToken]
-        public async Task<ActionResult> ProcessPayment(
+        public async Task<ActionResult>
+            ProcessPayment(
             [FromBody] Payment payment)
         {
             try
@@ -132,7 +157,8 @@ namespace ProjecteApi.Controllers
                     return BadRequest(
                         new
                         {
-                            message = "Invalid Employee ID"
+                            message =
+                                "Invalid Employee ID"
                         });
                 }
 
@@ -141,7 +167,8 @@ namespace ProjecteApi.Controllers
                     ? DateTime.Now
                     : payment.PaymentDate;
 
-                await _db.EmployeePayments.AddAsync(payment);
+                await _db.EmployeePayments
+                    .AddAsync(payment);
 
                 await _db.SaveChangesAsync();
 
@@ -164,13 +191,16 @@ namespace ProjecteApi.Controllers
         }
 
         // =========================================
-        // 🔥 GET ALL PAYMENTS FOR GRAPH
+        // GET ALL PAYMENTS
         // =========================================
+
         [HttpGet("all-payments")]
-        public async Task<IActionResult> GetAllPayments()
+        public async Task<IActionResult>
+            GetAllPayments()
         {
             var payments =
-                await _db.EmployeePayments.ToListAsync();
+                await _db.EmployeePayments
+                    .ToListAsync();
 
             return Ok(payments);
         }
@@ -178,8 +208,10 @@ namespace ProjecteApi.Controllers
         // =========================================
         // PAYMENT HISTORY
         // =========================================
+
         [HttpGet("payment-history/{id}")]
-        public async Task<ActionResult> GetPaymentHistory(int id)
+        public async Task<ActionResult>
+            GetPaymentHistory(int id)
         {
             var history =
                 await _db.EmployeePayments
@@ -194,8 +226,10 @@ namespace ProjecteApi.Controllers
         // =========================================
         // UPDATE PAYMENT
         // =========================================
+
         [HttpPost("update-inline-payment")]
-        public async Task<ActionResult> UpdateInlinePayment(
+        public async Task<ActionResult>
+            UpdateInlinePayment(
             [FromBody] Payment payment)
         {
             var existingPayment =
@@ -207,9 +241,14 @@ namespace ProjecteApi.Controllers
             if (existingPayment == null)
                 return NotFound();
 
-            existingPayment.Amount = payment.Amount;
-            existingPayment.PayMode = payment.PayMode;
-            existingPayment.Remark = payment.Remark;
+            existingPayment.Amount =
+                payment.Amount;
+
+            existingPayment.PayMode =
+                payment.PayMode;
+
+            existingPayment.Remark =
+                payment.Remark;
 
             await _db.SaveChangesAsync();
 
@@ -224,16 +263,20 @@ namespace ProjecteApi.Controllers
         // =========================================
         // DELETE PAYMENT
         // =========================================
+
         [HttpDelete("delete-payment/{id}")]
-        public async Task<ActionResult> DeletePayment(int id)
+        public async Task<ActionResult>
+            DeletePayment(int id)
         {
             var payment =
-                await _db.EmployeePayments.FindAsync(id);
+                await _db.EmployeePayments
+                    .FindAsync(id);
 
             if (payment == null)
                 return NotFound();
 
-            _db.EmployeePayments.Remove(payment);
+            _db.EmployeePayments
+                .Remove(payment);
 
             await _db.SaveChangesAsync();
 
@@ -241,11 +284,200 @@ namespace ProjecteApi.Controllers
         }
 
         // =========================================
+        // APPLY LEAVE REQUEST
+        // =========================================
+
+        [HttpPost("apply-leave")]
+        public async Task<IActionResult>
+            ApplyLeave(
+            [FromBody]
+            EmployeeLeaveRequest request)
+        {
+            try
+            {
+                request.Status = "Pending";
+
+                request.AppliedDate =
+                    DateTime.Now;
+
+                await _db.EmployeeLeaveRequests
+                    .AddAsync(request);
+
+                await _db.SaveChangesAsync();
+
+                return Ok(new
+                {
+                    message =
+                        "Leave request submitted successfully"
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        // =========================================
+        // GET ALL LEAVE REQUESTS
+        // =========================================
+
+        [HttpGet("leave-requests")]
+        public async Task<IActionResult>
+            GetLeaveRequests()
+        {
+            var requests =
+                await _db.EmployeeLeaveRequests
+                    .OrderByDescending(
+                        x => x.AppliedDate)
+                    .ToListAsync();
+
+            return Ok(requests);
+        }
+
+        // =========================================
+        // GET EMPLOYEE LEAVES
+        // =========================================
+
+        [HttpGet("employee-leaves/{empId}")]
+        public async Task<IActionResult>
+            GetEmployeeLeaves(int empId)
+        {
+            var leaves =
+                await _db.EmployeeLeaveRequests
+                    .Where(x => x.EmpID == empId)
+                    .OrderByDescending(
+                        x => x.AppliedDate)
+                    .ToListAsync();
+
+            return Ok(leaves);
+        }
+        // =========================================
+        // APPROVE LEAVE
+        // =========================================
+
+        [HttpPut("approve-leave/{id}")]
+        public async Task<IActionResult> ApproveLeave(
+            int id,
+            [FromBody] string adminRemark)
+        {
+            var request =
+                await _db.EmployeeLeaveRequests
+                    .FirstOrDefaultAsync(x => x.RequestID == id);
+
+            if (request == null)
+                return NotFound();
+
+            request.Status = "Approved";
+            request.AdminRemark = adminRemark;
+            request.IsRead = false;
+
+            var balance =
+                await _db.EmployeeLeaveBalances
+                    .FirstOrDefaultAsync(x =>
+                        x.EmpID == request.EmpID &&
+                        x.LeaveType == request.LeaveType);
+
+            if (balance == null)
+            {
+                balance = new EmployeeLeaveBalance()
+                {
+                    EmpID = request.EmpID,
+                    LeaveType = request.LeaveType,
+                    TotalLeaves = 12,
+                    UsedLeaves = request.TotalDays,
+                    RemainingLeaves = 12 - request.TotalDays
+                };
+
+                _db.EmployeeLeaveBalances.Add(balance);
+            }
+            else
+            {
+                balance.UsedLeaves += request.TotalDays;
+
+                balance.RemainingLeaves =
+                    balance.TotalLeaves - balance.UsedLeaves;
+            }
+
+            await _db.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Leave Approved"
+            });
+        }
+        // =========================================
+        // REJECT LEAVE
+        // =========================================
+
+        [HttpPut("reject-leave/{id}")]
+        public async Task<IActionResult> RejectLeave(
+            int id,
+            [FromBody] string adminRemark)
+        {
+            var request =
+                await _db.EmployeeLeaveRequests
+                    .FirstOrDefaultAsync(x => x.RequestID == id);
+
+            if (request == null)
+                return NotFound();
+
+            request.Status = "Rejected";
+            request.AdminRemark = adminRemark;
+            request.IsRead = false;
+
+            await _db.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Leave Rejected"
+            });
+        }
+        // =========================================
+        // MARK LEAVE READ
+        // =========================================
+
+        [HttpPut("mark-leave-read/{empId}")]
+        public async Task<IActionResult> MarkLeaveRead(int empId)
+        {
+            var leaves = await _db.EmployeeLeaveRequests
+                .Where(x => x.EmpID == empId
+                            && (x.Status == "Approved" || x.Status == "Rejected")
+                            && x.IsRead == false)
+                .ToListAsync();
+
+            foreach (var leave in leaves)
+            {
+                leave.IsRead = true;
+            }
+
+            await _db.SaveChangesAsync();
+
+            return Ok();
+        }
+
+        // =========================================
+        // GET LEAVE BALANCE
+        // =========================================
+
+        [HttpGet("leave-balance/{empId}")]
+        public async Task<IActionResult>
+            GetLeaveBalance(int empId)
+        {
+            var balances =
+                await _db.EmployeeLeaveBalances
+                    .Where(x => x.EmpID == empId)
+                    .ToListAsync();
+
+            return Ok(balances);
+        }
+
+        // =========================================
         // CHECK EMAIL
         // =========================================
+
         [HttpGet("check-email")]
-        public async Task<IActionResult> CheckEmail(
-            string email)
+        public async Task<IActionResult>
+            CheckEmail(string email)
         {
             if (string.IsNullOrEmpty(email))
             {
@@ -271,9 +503,10 @@ namespace ProjecteApi.Controllers
         // =========================================
         // CHECK MOBILE
         // =========================================
+
         [HttpGet("check-mobile")]
-        public async Task<IActionResult> CheckMobile(
-            string mobile)
+        public async Task<IActionResult>
+            CheckMobile(string mobile)
         {
             if (string.IsNullOrEmpty(mobile))
             {

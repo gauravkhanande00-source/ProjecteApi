@@ -4,23 +4,78 @@ namespace ProjecteApi.Models
 {
     public class CompanyDbContext : DbContext
     {
-        public CompanyDbContext(DbContextOptions<CompanyDbContext> options) : base(options)
+        public CompanyDbContext(
+            DbContextOptions<CompanyDbContext> options)
+            : base(options)
         {
         }
 
-        // 1. Employees sathi DbSet
-        public DbSet<Employee> Employees { get; set; }
+        // =========================================
+        // EMPLOYEE TABLE
+        // =========================================
 
-        // 2. NAVIN: Payments sathi DbSet (Navin table link kela)
-        public DbSet<Payment> EmployeePayments { get; set; }
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        public DbSet<Employee> Employees
         {
-            // Employee class la "Employee" table shi map kela
-            modelBuilder.Entity<Employee>().ToTable("Employee");
+            get;
+            set;
+        }
 
-            // Payment class la "EmployeePayments" table shi map kela
-            modelBuilder.Entity<Payment>().ToTable("EmployeePayments");
+        // =========================================
+        // PAYMENT TABLE
+        // =========================================
+
+        public DbSet<Payment> EmployeePayments
+        {
+            get;
+            set;
+        }
+
+        // =========================================
+        // LEAVE REQUEST TABLE
+        // =========================================
+
+        public DbSet<EmployeeLeaveRequest>
+            EmployeeLeaveRequests
+        {
+            get;
+            set;
+        }
+
+        // =========================================
+        // LEAVE BALANCE TABLE
+        // =========================================
+
+        public DbSet<EmployeeLeaveBalance>
+            EmployeeLeaveBalances
+        {
+            get;
+            set;
+        }
+
+        // =========================================
+        // TABLE MAPPING
+        // =========================================
+
+        protected override void OnModelCreating(
+            ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // EMPLOYEE TABLE
+            modelBuilder.Entity<Employee>()
+                .ToTable("Employee");
+
+            // PAYMENT TABLE
+            modelBuilder.Entity<Payment>()
+                .ToTable("EmployeePayments");
+
+            // LEAVE REQUEST TABLE
+            modelBuilder.Entity<EmployeeLeaveRequest>()
+                .ToTable("EmployeeLeaveRequests");
+
+            // LEAVE BALANCE TABLE
+            modelBuilder.Entity<EmployeeLeaveBalance>()
+                .ToTable("EmployeeLeaveBalances");
         }
     }
 }
